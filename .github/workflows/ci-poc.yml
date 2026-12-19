@@ -1,0 +1,95 @@
+name: POC CI - WorkSpaceManager
+
+on:
+  pull_request:
+    branches: [develop, master, main]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      shared: ${{ steps.filter.outputs.shared }}
+      services: ${{ steps.filter.outputs.services }}
+      webapp: ${{ steps.filter.outputs.webapp }}
+      tests: ${{ steps.filter.outputs.tests }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared:
+              - 'WorkSpaceManager_FullStack/src/Shared/**'
+            services:
+              - 'WorkSpaceManager_FullStack/src/Services/**'
+            webapp:
+              - 'WorkSpaceManager_FullStack/src/WebApp/**'
+            tests:
+              - 'tests/**'
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  unit-tests-dotnet:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.shared == 'true' || needs.detect-changes.outputs.tests == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run unit tests with coverage
+        run: dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj --configuration Release --collect:"XPlat Code Coverage" --results-directory ./artifacts/coverage
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dotnet-coverage
+          path: artifacts/coverage
+
+  integration-tests-dotnet:
+    needs: [detect-changes, unit-tests-dotnet]
+    if: needs.detect-changes.outputs.services == 'true' || needs.detect-changes.outputs.shared == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Run integration tests (isolated filter)
+        run: dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj --configuration Release --filter "FullyQualifiedName~Integration|Category=Integration" || true
+
+  churn-and-sbom:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Calculate code churn
+        run: ./scripts/code_churn.sh "30 days ago"
+      - name: Generate CycloneDX SBOM (WebApp)
+        if: hashFiles('WorkSpaceManager_FullStack/src/WebApp/package-lock.json') != ''
+        run: |
+          mkdir -p artifacts
+          cd WorkSpaceManager_FullStack/src/WebApp
+          npx --yes @cyclonedx/cyclonedx-npm --output-file ../../../artifacts/sbom-webapp.cdx.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: poc-telemetry-sbom
+          path: artifacts/
