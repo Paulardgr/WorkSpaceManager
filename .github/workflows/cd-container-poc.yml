@@ -1,0 +1,29 @@
+name: POC CD - Container Validation
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  container-smoke-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check container definitions
+        run: |
+          ls -la
+          find . -maxdepth 3 -iname "*dockerfile*" || true
+
+      - name: Write step summary
+        run: |
+          {
+            echo "### POC CD Container Check"
+            echo "- Repository: ${GITHUB_REPOSITORY}"
+            echo "- Ref: ${GITHUB_REF}"
+            echo "- SHA: ${GITHUB_SHA}"
+            echo "- Status: smoke check completed"
+          } >> "$GITHUB_STEP_SUMMARY"
