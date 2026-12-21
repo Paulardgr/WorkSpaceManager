@@ -93,3 +93,29 @@ jobs:
         with:
           name: poc-telemetry-sbom
           path: artifacts/
+
+  quality-and-sast-poc:
+    needs: detect-changes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore solution (if present)
+        run: |
+          if [ -f WorkSpaceManager.sln ]; then
+            dotnet restore WorkSpaceManager.sln || true
+          fi
+      - name: Vulnerable packages check (SCA/SAST baseline)
+        run: |
+          if [ -f WorkSpaceManager.sln ]; then
+            dotnet list WorkSpaceManager.sln package --vulnerable --include-transitive || true
+          else
+            echo "No solution file found in root"
+          fi
+      - name: Clean code format check
+        run: |
+          if [ -f WorkSpaceManager.sln ]; then
+            dotnet format WorkSpaceManager.sln --verify-no-changes --no-restore || echo "::warning::Format findings detected (legacy code)"
+          fi
