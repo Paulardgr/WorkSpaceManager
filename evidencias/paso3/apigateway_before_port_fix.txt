@@ -1,0 +1,20 @@
+=== docker compose ps ===
+NAME                   IMAGE                               COMMAND                  SERVICE      CREATED         STATUS                   PORTS
+wsm-apigateway-audit   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   apigateway   3 minutes ago   Up 3 minutes (healthy)   0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp
+=== docker logs ===
+API Gateway started successfully
+Listening on: http://0.0.0.0:5000
+warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
+      Storing keys in a directory '/root/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+      No XML encryptor configured. Key {cd82e71c-bed3-42cf-bfa4-288aa6c84267} may be persisted to storage in unencrypted form.
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:5000'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://0.0.0.0:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app

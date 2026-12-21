@@ -1,0 +1,11 @@
+=== docker context ===
+NAME            DESCRIPTION                               DOCKER ENDPOINT                                     ERROR
+default *       Current DOCKER_HOST based configuration   unix:///var/run/docker.sock                         
+desktop-linux   Docker Desktop                            unix:///home/paulargr/.docker/desktop/docker.sock   
+=== snap docker ===
+docker    29.10.0   3681   latest/stable  canonical**  -
+=== ps -a ===
+CONTAINER ID   IMAGE                               COMMAND                  CREATED         STATUS                   PORTS                                                   NAMES
+50748b9ff2e2   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   2 minutes ago   Up 2 minutes (healthy)   8080/tcp, 0.0.0.0:8082->5000/tcp, [::]:8082->5000/tcp   wsm-apigateway-audit-5000
+c7dacc31a17a   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   3 minutes ago   Created                                                                          99670d47870a_wsm-apigateway-audit
+bb88b19ad0a4   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   8 minutes ago   Up 8 minutes (healthy)   0.0.0.0:8081->8080/tcp, [::]:8081->8080/tcp             wsm-apigateway-audit
