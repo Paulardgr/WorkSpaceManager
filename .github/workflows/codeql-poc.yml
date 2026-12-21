@@ -1,0 +1,46 @@
+name: POC CodeQL - C#
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'WorkSpaceManager.sln'
+      - '.github/workflows/codeql-poc.yml'
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze-csharp:
+    name: CodeQL Analysis (C#)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: csharp
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore solution
+        run: dotnet restore WorkSpaceManager.sln
+
+      - name: Autobuild
+        uses: actions/codeql-action/autobuild@v3
+
+      - name: Perform CodeQL Analysis
+        uses: actions/codeql-action/analyze@v3
+        with:
+          category: "/language:csharp"
