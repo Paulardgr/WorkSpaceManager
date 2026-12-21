@@ -1,0 +1,22 @@
+services:
+  apigateway:
+    image: workspacemanager-apigateway:audit
+    build:
+      context: ./WorkSpaceManager_FullStack
+      dockerfile: src/Services/ApiGateway/Dockerfile
+    container_name: wsm-apigateway-audit-5000
+    ports:
+      - "8082:5000"
+    networks:
+      - audit-net
+    healthcheck:
+      test: ["CMD-SHELL", "dotnet --info >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  audit-net:
+    driver: bridge

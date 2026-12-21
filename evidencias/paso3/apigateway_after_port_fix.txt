@@ -1,0 +1,33 @@
+=== docker compose ps (8082:5000) ===
+NAME                        IMAGE                               COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+wsm-apigateway-audit-5000   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   apigateway   40 seconds ago   Up 39 seconds (healthy)   8080/tcp, 0.0.0.0:8082->5000/tcp, [::]:8082->5000/tcp
+=== curl check ===
+HTTP/1.1 404 Not Found
+Content-Length: 0
+Date: Mon, 21 Dec 2026 23:36:54 GMT
+Server: Kestrel
+
+=== docker logs ===
+API Gateway started successfully
+Listening on: http://0.0.0.0:5000
+warn: Microsoft.AspNetCore.DataProtection.Repositories.FileSystemXmlRepository[60]
+      Storing keys in a directory '/root/.aspnet/DataProtection-Keys' that may not be persisted outside of the container. Protected data will be unavailable when container is destroyed. For more information go to https://aka.ms/aspnet/dataprotectionwarning
+warn: Microsoft.AspNetCore.DataProtection.KeyManagement.XmlKeyManager[35]
+      No XML encryptor configured. Key {8d0f03ea-2044-4b13-ad19-cc7f7c9b050b} may be persisted to storage in unencrypted form.
+warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]
+      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:5000'.
+info: Microsoft.Hosting.Lifetime[14]
+      Now listening on: http://0.0.0.0:5000
+info: Microsoft.Hosting.Lifetime[0]
+      Application started. Press Ctrl+C to shut down.
+info: Microsoft.Hosting.Lifetime[0]
+      Hosting environment: Production
+info: Microsoft.Hosting.Lifetime[0]
+      Content root path: /app
+[API Gateway] GET /
+warn: Ocelot.DownstreamRouteFinder.Middleware.DownstreamRouteFinderMiddleware[0]
+      requestId: 0HNQVND5PG669:00000001, previousRequestId: no previous request id, message: DownstreamRouteFinderMiddleware setting pipeline errors. IDownstreamRouteFinder returned Error Code: UnableToFindDownstreamRouteError Message: Failed to match Route configuration for upstream path: /, verb: GET.
+warn: Ocelot.Responder.Middleware.ResponderMiddleware[0]
+      requestId: 0HNQVND5PG669:00000001, previousRequestId: no previous request id, message: Error Code: UnableToFindDownstreamRouteError Message: Failed to match Route configuration for upstream path: /, verb: GET. errors found in ResponderMiddleware. Setting error response for request path:/, request method: GET
+[API Gateway] GET / - Status: 404
+=== audit note: wsm-apigateway-audit (bb88b19ad0a4) remained locked on 8081:8080 ===
