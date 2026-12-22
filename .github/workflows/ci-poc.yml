@@ -69,7 +69,19 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Run integration tests (isolated filter)
-        run: dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj --configuration Release --filter "FullyQualifiedName~Integration|Category=Integration" || true
+        run: |
+          mkdir -p ./artifacts/integration-results
+          dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj \
+            --configuration Release \
+            --filter "FullyQualifiedName~Integration|Category=Integration" \
+            --collect:"XPlat Code Coverage" \
+            --logger "trx;LogFileName=integration-tests.trx" \
+            --results-directory ./artifacts/integration-results || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-test-results
+          path: artifacts/integration-results
 
   churn-and-sbom:
     needs: detect-changes
