@@ -1,0 +1,51 @@
+name: POC CD - Container Validation
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  container-smoke-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check container definitions
+        run: |
+          ls -la
+          find . -maxdepth 3 -iname "*dockerfile*" || true
+
+      - name: Validate audit compose config
+        run: docker compose -f docker-compose.audit.yml config -q
+
+      - name: Build ApiGateway audit image
+        run: docker compose -f docker-compose.audit.yml build
+
+      - name: Run container and smoke check
+        run: |
+          docker compose -f docker-compose.audit.yml up -d
+          trap 'docker compose -f docker-compose.audit.yml logs --tail=50; docker compose -f docker-compose.audit.yml down -v' EXIT
+          docker compose -f docker-compose.audit.yml ps
+          for i in $(seq 1 20); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' wsm-apigateway-audit-5000 2>/dev/null || echo "starting")
+            echo "Attempt $i: health=$STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              break
+            fi
+            sleep 3
+          done
+          docker compose -f docker-compose.audit.yml ps
+          curl -i -sS http://127.0.0.1:8082/ | head -n 15 || true
+
+      - name: Write step summary
+        run: |
+          {
+            echo "### POC CD Container Check"
+            echo "- Repository: ${GITHUB_REPOSITORY}"
+            echo "- Ref: ${GITHUB_REF}"
+            echo "- SHA: ${GITHUB_SHA}"
+            echo "- Status: compose config, build, up, healthcheck and smoke check completed"
+          } >> "$GITHUB_STEP_SUMMARY"
