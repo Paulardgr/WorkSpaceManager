@@ -1,0 +1,59 @@
+{
+  "repository": "Paulardgr/WorkSpaceManager",
+  "branch": "develop",
+  "window_days": 30,
+  "events_file": "evidencias/paso6/dora_events.json",
+  "strict_dora": {
+    "status": "partial_or_verified",
+    "by_environment": {
+      "staging": {
+        "deployments_count": 1,
+        "lead_time_hours": {
+          "samples": 0,
+          "average_hours": null,
+          "status": "insufficient_data"
+        },
+        "change_failure_rate_pct": {
+          "attributable_failures": 0,
+          "deployments_denominator": 1,
+          "value_pct": 0.0,
+          "status": "ok"
+        },
+        "mttr_hours": {
+          "restored_incidents_sampled": 0,
+          "average_hours": null,
+          "status": "pending_restoration"
+        },
+        "non_attributable_incidents": 1
+      }
+    },
+    "production_pending": {
+      "verified_deployments": 0,
+      "pending_reason": "No existe despliegue productivo real verificado en el PoC."
+    }
+  },
+  "auxiliary_approximations": {
+    "deployment_frequency": {
+      "count": 14,
+      "per_day": 0.4667,
+      "source": "github_actions_success_runs"
+    },
+    "lead_time_for_changes_hours": {
+      "sample_commits": 22,
+      "average_hours": 0.0,
+      "note": "Aproximación local (committer - author). Para PR real, contrastar con merged_at - first_commit."
+    },
+    "change_failure_rate_pct": {
+      "incidents_or_failures": 2,
+      "deployments_denominator": 14,
+      "value_pct": 14.29,
+      "source": "github_issues_labels"
+    },
+    "mttr_hours": {
+      "closed_incidents_sampled": 1,
+      "average_hours": 0.05,
+      "note": "Requiere al menos un issue cerrado con etiqueta incident/production-failure/hotfix."
+    }
+  },
+  "workflow_context_note": "En el PoC, el workflow heredado CI/CD Pipeline falló mientras POC CI - WorkSpaceManager permaneció en verde; filtrar por workflow_id evita inflar CFR con pipelines no productivos."
+}
