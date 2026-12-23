@@ -10,7 +10,7 @@ services:
     networks:
       - audit-net
     healthcheck:
-      test: ["CMD-SHELL", "dotnet --info >/dev/null 2>&1 || exit 1"]
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:5000/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
