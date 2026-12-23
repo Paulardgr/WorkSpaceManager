@@ -1,0 +1,29 @@
+=== docker ps -a (audit) ===
+NAMES                                    IMAGE                               STATUS                      PORTS
+c7dacc31a17a_wsm-apigateway-audit-5000   workspacemanager-apigateway:audit   Exited (255) 10 hours ago   8080/tcp, 0.0.0.0:8082->5000/tcp, [::]:8082->5000/tcp
+wsm-apigateway-audit-5000                workspacemanager-apigateway:audit   Exited (255) 24 hours ago   8080/tcp, 0.0.0.0:8082->5000/tcp, [::]:8082->5000/tcp
+=== docker-compose.audit.yml ===
+services:
+  apigateway:
+    image: workspacemanager-apigateway:audit
+    build:
+      context: ./WorkSpaceManager_FullStack
+      dockerfile: src/Services/ApiGateway/Dockerfile
+    container_name: wsm-apigateway-audit-5000
+    ports:
+      - "8082:5000"
+    networks:
+      - audit-net
+    healthcheck:
+      test: ["CMD-SHELL", "dotnet --info >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+
+networks:
+  audit-net:
+    driver: bridge
+=== inspect last audit container ===
+/c7dacc31a17a_wsm-apigateway-audit-5000 state=exited exit=255 error=
