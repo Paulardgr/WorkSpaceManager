@@ -1,0 +1,2 @@
+NAME                                     IMAGE                               COMMAND                  SERVICE      CREATED         STATUS                   PORTS
+c7dacc31a17a_wsm-apigateway-audit-5000   workspacemanager-apigateway:audit   "dotnet WorkSpaceMan…"   apigateway   4 minutes ago   Up 4 minutes (healthy)   8080/tcp, 0.0.0.0:8082->5000/tcp, [::]:8082->5000/tcp

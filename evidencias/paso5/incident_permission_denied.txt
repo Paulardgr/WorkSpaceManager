@@ -1,0 +1,5 @@
+FAIL_START_UTC=2026-12-22T17:48:05Z
+--- docker info ---
+ServerVersion=29.10.0 SecurityOptions=[name=apparmor,profile=default name=seccomp,profile=builtin name=cgroupns]
+--- inspect ---
+AppArmor=docker-default Runtime=runc State=running Health=healthy Pid=25384

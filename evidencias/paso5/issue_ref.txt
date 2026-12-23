@@ -1,0 +1,2 @@
+ISSUE=#11
+URL=https://github.com/Paulardgr/WorkSpaceManager/issues/11

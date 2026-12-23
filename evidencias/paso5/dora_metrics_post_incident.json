@@ -1,0 +1,27 @@
+{
+  "repository": "Paulardgr/WorkSpaceManager",
+  "branch": "develop",
+  "window_days": 30,
+  "deployment_frequency": {
+    "count": 13,
+    "per_day": 0.4333,
+    "source": "github_actions_success_runs"
+  },
+  "lead_time_for_changes_hours": {
+    "sample_commits": 20,
+    "average_hours": 0.0,
+    "note": "Aproximación local (committer - author). Para PR real, contrastar con merged_at - first_commit."
+  },
+  "change_failure_rate_pct": {
+    "incidents_or_failures": 2,
+    "deployments_denominator": 13,
+    "value_pct": 15.38,
+    "source": "github_issues_labels"
+  },
+  "mttr_hours": {
+    "closed_incidents_sampled": 1,
+    "average_hours": 0.05,
+    "note": "Requiere al menos un issue cerrado con etiqueta incident/production-failure/hotfix."
+  },
+  "workflow_context_note": "En el PoC, el workflow heredado CI/CD Pipeline falló mientras POC CI - WorkSpaceManager permaneció en verde; filtrar por workflow_id evita inflar CFR con pipelines no productivos."
+}
