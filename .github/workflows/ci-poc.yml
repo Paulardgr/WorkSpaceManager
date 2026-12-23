@@ -105,6 +105,22 @@ jobs:
         with:
           name: poc-telemetry-sbom
           path: artifacts/
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install CycloneDX .NET tool
+        run: dotnet tool update --global CycloneDX || dotnet tool install --global CycloneDX
+      - name: Generate CycloneDX SBOM (.NET)
+        run: |
+          mkdir -p artifacts/sbom
+          dotnet CycloneDX WorkSpaceManager.sln -o artifacts/sbom -j -fn sbom-dotnet.cdx.json
+          cp artifacts/sbom/sbom-dotnet.cdx.json artifacts/sbom-dotnet.cdx.json || true
+      - name: Upload .NET SBOM artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-dotnet-cyclonedx
+          path: artifacts/sbom
 
   quality-and-sast-poc:
     needs: detect-changes
