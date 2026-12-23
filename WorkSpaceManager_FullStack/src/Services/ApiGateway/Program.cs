@@ -99,13 +99,21 @@ app.Use(async (context, next) =>
     Console.WriteLine($"[API Gateway] {method} {path} - Status: {context.Response.StatusCode}");
 });
 
-// Health check endpoint
-app.MapGet("/health", () => Results.Ok(new
+// Health check endpoint (bypass Ocelot)
+app.Map("/health", healthApp =>
 {
-    status = "Healthy",
-    service = "API Gateway",
-    timestamp = DateTime.UtcNow
-}));
+healthApp.Run(async context =>
+{
+    context.Response.StatusCode = StatusCodes.Status200OK;
+    context.Response.ContentType = "application/json";
+    await context.Response.WriteAsJsonAsync(new
+    {
+        status = "Healthy",
+        service = "API Gateway",
+        timestamp = DateTime.UtcNow
+    });
+});
+});
 
 // Gateway info endpoint
 app.MapGet("/", () => Results.Ok(new
