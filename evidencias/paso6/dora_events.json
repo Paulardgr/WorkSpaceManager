@@ -9,7 +9,7 @@
       "first_commit_at": null,
       "deployed_at": "2026-12-22T00:00:00Z",
       "deployment_failed": false,
-      "notes": "Ajustar deployed_at exacto del run #1 si se audita el JSON del run; completar first_commit_at si aplica."
+      "notes": "first_commit_at pendiente de resolución local para sha dc0ddac9cbd1d8b68a9944107b3bb6f72c63a6e; Ajustar deployed_at exacto del run #1 si se audita el JSON del run; completar first_commit_at si aplica."
     }
   ],
   "incidents": [
@@ -23,6 +23,17 @@
       "closed_at": null,
       "status": "open_environment_block",
       "notes": "permission denied en docker compose stop sobre c7dacc31a17a_wsm-apigateway-audit-5000 (PID 25384, runc, AppArmor docker-default)."
+    },
+    {
+      "issue_number": null,
+      "environment": "staging",
+      "deployment_id": "cd-dispatch-1",
+      "attributable_to_deployment": false,
+      "detected_at": "2026-12-23T10:07:41Z",
+      "restored_at": "2026-12-23T10:15:44Z",
+      "closed_at": "2026-12-23T10:16:06Z",
+      "status": "resolved_verified",
+      "notes": "404 en /health por intercepción de Ocelot; resuelto con app.Map('/health', ...) (PR #18, aaa96e0)."
     }
   ],
   "production_status": {
