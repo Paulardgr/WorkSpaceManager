@@ -49,6 +49,79 @@ def get_repo_slug() -> str | None:
     return None
 
 
+def load_events_file(path: str | None) -> dict | None:
+    if not path or not os.path.exists(path):
+        return None
+    with open(path, "r", encoding="utf-8") as fh:
+        data = json.load(fh)
+    return data if isinstance(data, dict) else None
+
+
+def compute_strict_dora(events: dict | None) -> dict:
+    if not events:
+        return {
+            "status": "insufficient_data",
+            "reason": "No se ha proporcionado DORA_EVENTS_FILE con eventos verificados.",
+            "by_environment": {},
+        }
+
+    deployments = [d for d in events.get("deployments", []) if isinstance(d, dict)]
+    incidents = [i for i in events.get("incidents", []) if isinstance(i, dict)]
+    envs = sorted(
+        {d.get("environment", "unknown") for d in deployments}
+        | {i.get("environment", "unknown") for i in incidents}
+    )
+
+    by_env: dict[str, dict] = {}
+    for env in envs:
+        env_deps = [d for d in deployments if d.get("environment", "unknown") == env]
+        env_incs = [i for i in incidents if i.get("environment", "unknown") == env]
+
+        lead_times = []
+        for d in env_deps:
+            if d.get("first_commit_at") and d.get("deployed_at"):
+                lt = (parse_iso(d["deployed_at"]) - parse_iso(d["first_commit_at"])).total_seconds() / 3600.0
+                lead_times.append(max(0.0, lt))
+
+        attr_failures = sum(1 for i in env_incs if i.get("attributable_to_deployment") is True)
+        dep_failures = sum(1 for d in env_deps if d.get("deployment_failed") is True)
+        cfr_num = max(attr_failures, dep_failures)
+        cfr_pct = round((cfr_num / len(env_deps)) * 100.0, 2) if env_deps else None
+
+        mttr_vals = []
+        for i in env_incs:
+            if i.get("detected_at") and i.get("restored_at"):
+                mttr = (parse_iso(i["restored_at"]) - parse_iso(i["detected_at"])).total_seconds() / 3600.0
+                mttr_vals.append(max(0.0, mttr))
+
+        by_env[env] = {
+            "deployments_count": len(env_deps),
+            "lead_time_hours": {
+                "samples": len(lead_times),
+                "average_hours": round(sum(lead_times) / len(lead_times), 2) if lead_times else None,
+                "status": "ok" if lead_times else "insufficient_data",
+            },
+            "change_failure_rate_pct": {
+                "attributable_failures": cfr_num,
+                "deployments_denominator": len(env_deps),
+                "value_pct": cfr_pct,
+                "status": "ok" if env_deps else "insufficient_data",
+            },
+            "mttr_hours": {
+                "restored_incidents_sampled": len(mttr_vals),
+                "average_hours": round(sum(mttr_vals) / len(mttr_vals), 2) if mttr_vals else None,
+                "status": "ok" if mttr_vals else "pending_restoration",
+            },
+            "non_attributable_incidents": sum(1 for i in env_incs if i.get("attributable_to_deployment") is False),
+        }
+
+    return {
+        "status": "partial_or_verified",
+        "by_environment": by_env,
+        "production_pending": events.get("production_status", {}),
+    }
+
+
 def main() -> int:
     days = int(os.environ.get("DORA_WINDOW_DAYS", "30"))
     branch = os.environ.get("DORA_BRANCH", "develop")
@@ -124,30 +197,37 @@ def main() -> int:
             mttr_hours_list.append(max(0.0, (closed - created).total_seconds() / 3600.0))
     mttr_hours = (sum(mttr_hours_list) / len(mttr_hours_list)) if mttr_hours_list else None
 
+    events_path = os.environ.get("DORA_EVENTS_FILE")
+    strict_dora = compute_strict_dora(load_events_file(events_path))
+
     report = {
         "repository": slug or "local-only",
         "branch": branch,
         "window_days": days,
-        "deployment_frequency": {
-            "count": deployments_count,
-            "per_day": round(deployments_count / max(days, 1), 4),
-            "source": df_source,
-        },
-        "lead_time_for_changes_hours": {
-            "sample_commits": len(commits),
-            "average_hours": round(avg_lead_time_h, 2),
-            "note": "Aproximación local (committer - author). Para PR real, contrastar con merged_at - first_commit.",
-        },
-        "change_failure_rate_pct": {
-            "incidents_or_failures": failure_numerator,
-            "deployments_denominator": deployments_count,
-            "value_pct": round(cfr_pct, 2),
-            "source": "github_issues_labels" if issues_data is not None else "github_actions_failures",
-        },
-        "mttr_hours": {
-            "closed_incidents_sampled": len(mttr_hours_list),
-            "average_hours": round(mttr_hours, 2) if mttr_hours is not None else None,
-            "note": "Requiere al menos un issue cerrado con etiqueta incident/production-failure/hotfix.",
+        "events_file": events_path,
+        "strict_dora": strict_dora,
+        "auxiliary_approximations": {
+            "deployment_frequency": {
+                "count": deployments_count,
+                "per_day": round(deployments_count / max(days, 1), 4),
+                "source": df_source,
+            },
+            "lead_time_for_changes_hours": {
+                "sample_commits": len(commits),
+                "average_hours": round(avg_lead_time_h, 2),
+                "note": "Aproximación local (committer - author). Para PR real, contrastar con merged_at - first_commit.",
+            },
+            "change_failure_rate_pct": {
+                "incidents_or_failures": failure_numerator,
+                "deployments_denominator": deployments_count,
+                "value_pct": round(cfr_pct, 2),
+                "source": "github_issues_labels" if issues_data is not None else "github_actions_failures",
+            },
+            "mttr_hours": {
+                "closed_incidents_sampled": len(mttr_hours_list),
+                "average_hours": round(mttr_hours, 2) if mttr_hours is not None else None,
+                "note": "Requiere al menos un issue cerrado con etiqueta incident/production-failure/hotfix.",
+            },
         },
         "workflow_context_note": (
             "En el PoC, el workflow heredado CI/CD Pipeline falló mientras POC CI - WorkSpaceManager "

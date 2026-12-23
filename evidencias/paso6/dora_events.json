@@ -1,0 +1,32 @@
+{
+  "deployments": [
+    {
+      "id": "cd-dispatch-1",
+      "environment": "staging",
+      "workflow": "POC CD - Container Validation",
+      "run_id": "50937752293",
+      "sha": "dc0ddac9cbd1d8b68a9944107b3bb6f72c63a6e",
+      "first_commit_at": null,
+      "deployed_at": "2026-12-22T00:00:00Z",
+      "deployment_failed": false,
+      "notes": "Ajustar deployed_at exacto del run #1 si se audita el JSON del run; completar first_commit_at si aplica."
+    }
+  ],
+  "incidents": [
+    {
+      "issue_number": 11,
+      "environment": "staging",
+      "deployment_id": null,
+      "attributable_to_deployment": false,
+      "detected_at": "2026-12-22T17:48:05Z",
+      "restored_at": null,
+      "closed_at": null,
+      "status": "open_environment_block",
+      "notes": "permission denied en docker compose stop sobre c7dacc31a17a_wsm-apigateway-audit-5000 (PID 25384, runc, AppArmor docker-default)."
+    }
+  ],
+  "production_status": {
+    "verified_deployments": 0,
+    "pending_reason": "No existe despliegue productivo real verificado en el PoC."
+  }
+}
