@@ -113,7 +113,7 @@ jobs:
       - name: Generate CycloneDX SBOM (.NET)
         run: |
           mkdir -p artifacts/sbom
-          dotnet CycloneDX WorkSpaceManager.sln -o artifacts/sbom -j -fn sbom-dotnet.cdx.json
+          dotnet CycloneDX WorkSpaceManager.sln -o artifacts/sbom --json -fn sbom-dotnet.cdx.json
           cp artifacts/sbom/sbom-dotnet.cdx.json artifacts/sbom-dotnet.cdx.json || true
       - name: Upload .NET SBOM artifact
         if: always()
