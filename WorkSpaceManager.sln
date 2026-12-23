@@ -1,4 +1,4 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -25,6 +25,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOs", "WorkSpaceManager_FullStack\src\Shared\DTOs\DTOs.csproj", "{22222222-3333-4444-5555-666666666666}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "WorkSpaceManager_FullStack\src\Shared\Common\Common.csproj", "{33333333-4444-5555-6666-777777777777}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{1DCC80BC-7477-459B-87A4-7996A756BD10}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.IntegrationTests", "tests\WorkSpaceManager.IntegrationTests\WorkSpaceManager.IntegrationTests.csproj", "{4776286F-E910-4EE6-B23E-DE77D5A4C0B6}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -64,6 +68,10 @@ Global
 		{55555555-6666-7777-8888-999999999999}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55555555-6666-7777-8888-999999999999}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55555555-6666-7777-8888-999999999999}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4776286F-E910-4EE6-B23E-DE77D5A4C0B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4776286F-E910-4EE6-B23E-DE77D5A4C0B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4776286F-E910-4EE6-B23E-DE77D5A4C0B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4776286F-E910-4EE6-B23E-DE77D5A4C0B6}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,6 +88,7 @@ Global
 		{11111111-2222-3333-4444-555555555555} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{22222222-3333-4444-5555-666666666666} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{33333333-4444-5555-6666-777777777777} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+		{4776286F-E910-4EE6-B23E-DE77D5A4C0B6} = {1DCC80BC-7477-459B-87A4-7996A756BD10}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {720B0938-E056-497C-969F-88143BCA8128}
