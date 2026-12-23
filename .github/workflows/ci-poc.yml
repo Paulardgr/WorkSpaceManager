@@ -71,12 +71,12 @@ jobs:
       - name: Run integration tests (isolated filter)
         run: |
           mkdir -p ./artifacts/integration-results
-          dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj \
+          dotnet test tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj \
             --configuration Release \
             --filter "FullyQualifiedName~Integration|Category=Integration" \
             --collect:"XPlat Code Coverage" \
             --logger "trx;LogFileName=integration-tests.trx" \
-            --results-directory ./artifacts/integration-results || true
+            --results-directory ./artifacts/integration-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
